@@ -1,7 +1,7 @@
 ---
 title: "Intégrations"
-description: "Créez des outils réutilisables (appel HTTP, transfert, fin d'appel, calcul, Calendly, Telegram, Thaïs PMS, Mews, MCP) et attachez-les à vos agents."
-llm_hint: "Integrations (/integrations): reusable tools attached to agent nodes. Tool categories: http_api, end_call, transfer_call, calculator, native, integration, mcp. Each tool exposes config: HTTP (method, url, headers, credential_uuid, parameters, preset_parameters, timeout_ms default 5000, customMessage, optional provider/operation preset metadata), End Call (messageType none|custom|audio, endCallReason, endCallReasonDescription), Transfer Call (destination E.164 or SIP, messageType, timeout 5-120 default 30), Calculator (single expression parameter), Integration (provider calendly, operation find_slots|create_booking|lookup_booking|cancel_booking|reschedule_booking, credential_uuid, event_type_uri, default_timezone, timeout_ms default 8000), MCP (transport streamable_http, url, credential_uuid, tools_filter, timeout_secs default 30, sse_read_timeout_secs default 300; creatable from the Integrations UI, config tabs Settings/Authentication/Tools, POST /tools/{uuid}/mcp/refresh discovers the tool catalogue). Telegram is a self-serve provider preset delivered as http_api tools: the customer supplies their own bot token and chat_id, picks notify_team and/or notify_urgent; config.url is https://api.telegram.org/bot<token>/sendMessage, config.provider='telegram', config.operation is the action, chat_id is a preset parameter and the model only fills 'text'. Detail page at /integrations/[uuid] shows category-specific config, a Code dialog (HTTP API only) and a How it works dialog. Thaïs PMS is a self-serve MCP preset: the customer supplies their établissement subdomain plus the login and password of a Thaïs account dedicated to the AI; Bookivox creates a basic_auth credential and an mcp tool with config.url https://mcp.thais-hotel.com/mcp/<subdomain>, tools_filter empty (all actions published by the remote server), discovered_tools filled by the backend. Thaïs-Lock (OAuth) is not used. Mews is a self-serve HTTP preset, strictly read-only: the customer supplies the ClientToken of their Connector app, the AccessToken of their establishment and the environment (production https://api.mews.com, demo https://api.mews-demo.com); Bookivox creates a custom_header credential whose body fields ClientToken/AccessToken are merged into every JSON body (Mews authenticates via body fields, never a header) and one http_api POST tool per selected operation (configuration/get, reservations/getAll/2023-06-06, customers/getAll which requires LastNames as a JSON array plus Extent as the object {\"Customers\": true}, services/getAll) with config.provider='mews', config.operation and a preset parameter Client='Bookivox/1.0'. services/getAvailability is deliberately not exposed (it needs a service GUID and a FirstTimeUnitStartUtc aligned on the property time-unit start). Seven additional self-serve HTTP presets follow the same mechanics: pipedrive (custom_header x-api-token, strictly read-only), hubspot (bearer_token pat-…, real CRM v3 writes), zendesk (basic_auth <email>/token, .json suffix in the path), freshdesk (basic_auth apiKey with literal X password), notion (bearer_token plus the mandatory Notion-Version 2026-03-11 header), slack (incoming webhook URL acting as the secret, no credential at all) and cal-com (bearer_token plus a per-endpoint cal-api-version header); each selected operation becomes its own http_api tool with config.provider and config.operation, and no OAuth flow is involved. Four sender-bound presets freeze the client's own sending identity so the model can never choose it: resend (custom_header Authorization Bearer re_… plus a flat body field from='Name <email>', probe GET /domains, a Full access key is required because sending-only keys answer 401 on the probe), postmark (custom_header X-Postmark-Server-Token plus a flat body field From='Name <email>' and a pinned Accept: application/json header, probe GET /server), maileroo (custom_header Authorization Bearer sending key; the sender is an object so it is frozen as an object preset_parameter from={\"address\",\"display_name\"} built from the client values, probe GET /emails/scheduled with domain derived from the sender address and per_page=1, and readCredentialValues reads the frozen sender back from an existing tool when an operation is added later) and pushover (custom_header with only body fields token and user, no header, probe POST /1/users/validate.json)."
+description: "Créez des outils réutilisables (appel HTTP, transfert, fin d'appel, calcul, Calendly, Google Agenda, Telegram, Thaïs PMS, Mews, MCP) et attachez-les à vos agents."
+llm_hint: "Integrations (/integrations): reusable tools attached to agent nodes. Tool categories: http_api, end_call, transfer_call, calculator, native, integration, mcp. Each tool exposes config: HTTP (method, url, headers, credential_uuid, parameters, preset_parameters, timeout_ms default 5000, customMessage, optional provider/operation preset metadata), End Call (messageType none|custom|audio, endCallReason, endCallReasonDescription), Transfer Call (destination E.164 or SIP, messageType, timeout 5-120 default 30), Calculator (single expression parameter), Integration (provider calendly, operation find_slots|create_booking|lookup_booking|cancel_booking|reschedule_booking, credential_uuid, event_type_uri, default_timezone, timeout_ms default 8000; a second provider google_calendar exposes find_slots|create_event|cancel_event|reschedule_event and follows a BYOK OAuth flow — the customer owns the OAuth application, so there is no one-click connect: they paste their own client ID, client secret and redirect URI, then run the Google consent screen; several named calendar connections are supported), MCP (transport streamable_http, url, credential_uuid, tools_filter, timeout_secs default 30, sse_read_timeout_secs default 300; creatable from the Integrations UI, config tabs Settings/Authentication/Tools, POST /tools/{uuid}/mcp/refresh discovers the tool catalogue). Telegram is a self-serve provider preset delivered as http_api tools: the customer supplies their own bot token and chat_id, picks notify_team and/or notify_urgent; config.url is https://api.telegram.org/bot<token>/sendMessage, config.provider='telegram', config.operation is the action, chat_id is a preset parameter and the model only fills 'text'. Detail page at /integrations/[uuid] shows category-specific config, a Code dialog (HTTP API only) and a How it works dialog. Thaïs PMS is a self-serve MCP preset: the customer supplies their établissement subdomain plus the login and password of a Thaïs account dedicated to the AI; Bookivox creates a basic_auth credential and an mcp tool with config.url https://mcp.thais-hotel.com/mcp/<subdomain>, tools_filter empty (all actions published by the remote server), discovered_tools filled by the backend. Thaïs-Lock (OAuth) is not used. Mews is a self-serve HTTP preset, strictly read-only: the customer supplies the ClientToken of their Connector app, the AccessToken of their establishment and the environment (production https://api.mews.com, demo https://api.mews-demo.com); Bookivox creates a custom_header credential whose body fields ClientToken/AccessToken are merged into every JSON body (Mews authenticates via body fields, never a header) and one http_api POST tool per selected operation (configuration/get, reservations/getAll/2023-06-06, customers/getAll which requires LastNames as a JSON array plus Extent as the object {\"Customers\": true}, services/getAll) with config.provider='mews', config.operation and a preset parameter Client='Bookivox/1.0'. services/getAvailability is deliberately not exposed (it needs a service GUID and a FirstTimeUnitStartUtc aligned on the property time-unit start). Seven additional self-serve HTTP presets follow the same mechanics: pipedrive (custom_header x-api-token, strictly read-only), hubspot (bearer_token pat-…, real CRM v3 writes), zendesk (basic_auth <email>/token, .json suffix in the path), freshdesk (basic_auth apiKey with literal X password), notion (bearer_token plus the mandatory Notion-Version 2026-03-11 header), slack (incoming webhook URL acting as the secret, no credential at all) and cal-com (bearer_token plus a per-endpoint cal-api-version header); each selected operation becomes its own http_api tool with config.provider and config.operation, and no OAuth flow is involved. Four sender-bound presets freeze the client's own sending identity so the model can never choose it: resend (custom_header Authorization Bearer re_… plus a flat body field from='Name <email>', probe GET /domains, a Full access key is required because sending-only keys answer 401 on the probe), postmark (custom_header X-Postmark-Server-Token plus a flat body field From='Name <email>' and a pinned Accept: application/json header, probe GET /server), maileroo (custom_header Authorization Bearer sending key; the sender is an object so it is frozen as an object preset_parameter from={\"address\",\"display_name\"} built from the client values, probe GET /emails/scheduled with domain derived from the sender address and per_page=1, and readCredentialValues reads the frozen sender back from an existing tool when an operation is added later) and pushover (custom_header with only body fields token and user, no header, probe POST /1/users/validate.json)."
 aliases:
   - "intégrations"
   - "outils"
@@ -45,11 +45,11 @@ Le champ **Description** est déterminant. Rédigez-le comme une **consigne d'ut
 | **`transfer_call`** | oui | Transférer l'appel vers un humain. |
 | **`calculator`** | non | Effectuer un calcul arithmétique. |
 | **`native`** | non | Outils fournis par la plateforme. |
-| **`integration`** | oui (Calendly) | Services connectés avec des opérations prêtes à l'emploi. |
+| **`integration`** | oui (Calendly, Google Agenda) | Services connectés avec des opérations prêtes à l'emploi. |
 | **`mcp`** | oui | Outils exposés par un serveur MCP externe. |
 
 <Note>
-Les catégories `http_api`, `end_call`, `transfer_call`, `integration` (Calendly) et `mcp` sont créables directement depuis l'interface Intégrations. Seules `calculator` et `native` restent fournies par la plateforme. Les **presets self-serve** se créent aussi depuis l'interface : **Telegram** et **Mews** restent techniquement des outils `http_api`, **Thaïs PMS** un outil `mcp`.
+Les catégories `http_api`, `end_call`, `transfer_call`, `integration` (Calendly, Google Agenda) et `mcp` sont créables directement depuis l'interface Intégrations. Seules `calculator` et `native` restent fournies par la plateforme. Les **presets self-serve** se créent aussi depuis l'interface : **Telegram** et **Mews** restent techniquement des outils `http_api`, **Thaïs PMS** un outil `mcp`.
 </Note>
 
 ## La page de détail d'un outil
@@ -127,16 +127,17 @@ L'expression est évaluée par un analyseur sûr, qui n'autorise que les **opér
 
 ## Outil : intégration (`integration`)
 
-Outil rattaché à un **service connecté**. Le fournisseur actuellement disponible est **Calendly**, avec cinq opérations.
+Outil rattaché à un **service connecté**. Deux fournisseurs sont disponibles :
+**Calendly** (cinq opérations) et **Google Agenda** (quatre opérations).
 
 ### Paramètres communs
 
 | Champ | Type | Requis | Défaut | Description |
 | --- | --- | --- | --- | --- |
-| **Fournisseur** (`provider`) | liste | oui | aucun | Le service connecté. Actuellement : `calendly`. |
+| **Fournisseur** (`provider`) | liste | oui | aucun | Le service connecté : `calendly` ou `google_calendar`. |
 | **Opération** (`operation`) | liste | oui | aucun | L'action à réaliser (voir ci-dessous). |
-| **Identifiant d'identification** (`credential_uuid`) | référence | oui | vide | Le secret Calendly. Chaque outil d'intégration doit y être rattaché. |
-| **Type d'événement** (`event_type_uri`) | texte | selon l'opération | vide | URI Calendly du type d'événement, au format `https://api.calendly.com/event_types/...`. **Requis** pour `find_slots`, `create_booking` et `reschedule_booking`. |
+| **Identifiant d'identification** (`credential_uuid`) | référence | oui | vide | Le secret du service connecté (Calendly ou Google Agenda). Chaque outil d'intégration doit y être rattaché. |
+| **Type d'événement** (`event_type_uri`) | texte | selon l'opération | vide | URI Calendly du type d'événement, au format `https://api.calendly.com/event_types/...`. **Requis** pour `find_slots`, `create_booking` et `reschedule_booking`. Non utilisé par Google Agenda. |
 | **Fuseau par défaut** (`default_timezone`) | texte | non | vide | Fuseau IANA utilisé quand celui de l'appelant est inconnu, par exemple `Europe/Paris`. |
 | **Délai d'attente** (`timeout_ms`) | nombre | non | `8000` | Délai de la requête en millisecondes. |
 | **Message personnalisé** (`customMessage`) | texte | non | vide | Message joué après l'exécution de l'outil. |
@@ -157,6 +158,26 @@ Outil rattaché à un **service connecté**. Le fournisseur actuellement disponi
 
 <Card title="Calendly" icon="calendar-check" href="/integrations/calendly">
   Configuration détaillée de chaque opération Calendly.
+</Card>
+
+### Opérations Google Agenda
+
+Google Agenda est une intégration **BYOK** (« Bring Your Own Keys ») : l'application
+OAuth utilisée est la vôtre. Vous créez vos propres identifiants dans **votre**
+console Google Cloud et vous les collez dans Bookivox. Il n'y a donc **pas de bouton
+« Connecter » immédiat** : la connexion ne s'active qu'après avoir enregistré vos
+identifiants et passé l'écran de consentement Google. Vous pouvez connecter
+**plusieurs agendas**, chacun avec son propre jeu d'outils.
+
+| Opération | Rôle | Exemple de demande |
+| --- | --- | --- |
+| `find_slots` | Proposer les créneaux libres de votre agenda. | « Qu'est-ce que vous avez jeudi ? » |
+| `create_event` | Créer un rendez-vous confirmé. | « Réservez-moi mardi à 10 h. » |
+| `cancel_event` | Annuler un rendez-vous existant. | « Finalement, annulez mon rendez-vous. » |
+| `reschedule_event` | Déplacer un rendez-vous vers un nouveau créneau. | « Décalez mon rendez-vous à vendredi. » |
+
+<Card title="Google Agenda" icon="calendar-check" href="/integrations/google-calendar">
+  Créer vos identifiants Google Cloud et connecter votre agenda.
 </Card>
 
 ## Preset self-serve : Telegram
@@ -366,10 +387,11 @@ Le champ **Filtre d'outils** est une **liste d'autorisation** : si vous y placez
 ## Services connectés et presets
 
 Outre les outils génériques, Bookivox propose des **services prêts à l'emploi** :
-**Calendly** pour la prise de rendez-vous, **Telegram** pour prévenir l'équipe
-pendant l'appel, **Thaïs PMS** pour consulter et alimenter votre hôtellerie, et
-**Mews** pour consulter les réservations et les disponibilités. Douze autres presets
-couvrent vos outils du quotidien : **Pipedrive** et **HubSpot** pour le CRM,
+**Calendly** et **Google Agenda** pour la prise de rendez-vous, **Telegram** pour
+prévenir l'équipe pendant l'appel, **Thaïs PMS** pour consulter et alimenter votre
+hôtellerie, et **Mews** pour consulter les réservations et les disponibilités.
+Douze autres presets couvrent vos outils du quotidien : **Pipedrive** et **HubSpot**
+pour le CRM,
 **Zendesk** et **Freshdesk** pour le support, **Notion** pour la documentation,
 **Slack** pour les alertes d'équipe, **Cal.com** pour la prise de rendez-vous,
 **Brevo** pour les contacts et les listes, **Trello** et **Monday.com** pour les
@@ -384,6 +406,9 @@ tableaux de suivi, et **Zelty** et **Popina** pour la restauration.
   </Card>
   <Card title="Calendly" icon="calendar-check" href="/integrations/calendly">
     Prendre, déplacer et annuler des rendez-vous.
+  </Card>
+  <Card title="Google Agenda" icon="calendar-check" href="/integrations/google-calendar">
+    Connecter votre propre agenda Google pour proposer et gérer des rendez-vous.
   </Card>
   <Card title="Telegram" icon="paper-plane" href="/integrations/telegram">
     Envoyer un message ou une alerte sonore au groupe de l'équipe.

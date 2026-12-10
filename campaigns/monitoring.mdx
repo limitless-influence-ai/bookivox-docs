@@ -1,11 +1,13 @@
 ---
 title: "Suivre une campagne"
 description: "Le détail d'une campagne : statistiques, paramètres, journal d'activité, exécutions liées et rapport téléchargeable."
-llm_hint: "Campaign detail (/campaigns/[id]): header with status, download report popover (date range), state-driven action buttons (start, pause, resume, stop, redial). Stat cards (contacts, executed, failures, successes). Cards for details, settings, activity log, runs, and snapshot. Stop dialog requires typing the campaign name. Redial dialog with retry conditions."
+llm_hint: "Campaign detail (/campaigns/[id]): header with status, download report popover (date range), state-driven action buttons (start, pause, resume, stop, redial), plus two pre-launch helpers on a not-yet-run campaign (check before launch = read-only preflight POST .../validate; test call = single real call POST .../test-call), both gated on the campaigns_write scope. Stat cards (contacts, executed, failures, successes). Cards for details, settings, activity log, runs, and snapshot. Stop dialog requires typing the campaign name. Redial dialog with retry conditions."
 aliases:
   - "suivi campagne"
   - "monitoring"
   - "détail campagne"
+  - "appel test"
+  - "vérifier campagne"
 ---
 
 La page de **détail d'une campagne** (`/campagnes/[identifiant]`) vous donne
@@ -17,6 +19,25 @@ une vue complète de son avancement.
 - Le **téléchargement du rapport** (avec choix de la période) ;
 - Un **bouton d'action** qui change selon l'état : **Démarrer**, **Pause**,
   **Reprendre**, **Arrêter** ou **Relancer**.
+
+## Vérifier avant de lancer
+
+Sur une campagne qui n'a **pas encore tourné**, deux aides de pré-lancement sont
+proposées dans l'en-tête. Elles n'apparaissent qu'avec le **droit d'écriture sur
+les campagnes**.
+
+| Action | Ce qu'elle fait |
+| --- | --- |
+| **Vérifier avant lancement** | Contrôle **en lecture seule** que l'agent, l'état de la campagne, la téléphonie et les crédits sont prêts. Aucun appel n'est passé et aucun contact n'est traité. |
+| **Appel test** | Passe **un appel unique** avec l'agent et la téléphonie de cette campagne, pour vérifier le déroulé sur votre propre numéro avant de lancer toute la liste. |
+
+La **vérification** affiche un bilan point par point — agent, état, téléphonie,
+crédits — avec, pour chaque point, un statut **Conforme** ou **À corriger** et la
+correction à apporter le cas échéant.
+
+L'**appel test** ouvre une fenêtre où vous saisissez le **numéro à appeler** ;
+laissez le champ vide pour utiliser le numéro de test configuré pour
+l'organisation.
 
 ## Cartes de statistiques
 

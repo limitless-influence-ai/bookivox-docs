@@ -86,6 +86,7 @@
               "integrations/http-api",
               "integrations/mcp",
               "integrations/calendly",
+              "integrations/google-calendar",
               "integrations/telegram",
               "integrations/thais",
               "integrations/mews",

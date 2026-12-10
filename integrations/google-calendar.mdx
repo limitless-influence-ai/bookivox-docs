@@ -1,0 +1,176 @@
+---
+title: "Intégration : Google Agenda"
+description: "Connectez votre propre agenda Google pour que vos agents proposent des créneaux, créent, annulent et replanifient vos rendez-vous."
+llm_hint: "Google Calendar integration (BYOK OAuth): the customer owns the OAuth application, so there is no one-click connect. They create a Google Cloud project, enable the Calendar API, configure the OAuth consent screen (External), publish the app to 'In production' (otherwise the token expires after 7 days), create a Web application OAuth client ID, and paste the client ID, the client secret and the redirect URI (their own UI origin followed by /integrations/google/callback) into Bookivox. Only then does the Google consent screen run. Several named connections (several calendars) are supported. Each selected operation becomes an integration tool with provider google_calendar: find_slots, create_event, cancel_event, reschedule_event. Scopes cover reading events/availability and creating, editing, cancelling and rescheduling appointments."
+aliases:
+  - "google agenda"
+  - "google calendar"
+  - "google"
+  - "agenda google"
+  - "gcal"
+  - "rendez-vous"
+  - "rdv"
+  - "créneaux"
+---
+
+## À quoi ça sert
+
+L'intégration **Google Agenda** permet à votre agent de **gérer vos rendez-vous
+Google** pendant l'appel : proposer des créneaux libres, créer un rendez-vous,
+l'annuler ou le replanifier.
+
+C'est une intégration **BYOK** (« Bring Your Own Keys ») : l'application OAuth
+utilisée est **la vôtre**. Vous créez un projet dans **votre** console Google
+Cloud, vous y enregistrez vos identifiants, et vous les collez dans Bookivox.
+Rien n'est partagé avec un autre compte, et Bookivox ne peut pas accéder à votre
+agenda sans que vous l'ayez explicitement autorisé.
+
+<Info>
+Contrairement à Calendly, il n'y a **pas de bouton « Connecter » immédiat** :
+vous devez d'abord créer puis enregistrer **vos** identifiants Google Cloud. Le
+bouton de connexion ne s'active qu'après cette étape.
+</Info>
+
+## Ce qu'il faut préparer
+
+| Élément | D'où il vient | Format attendu |
+| --- | --- | --- |
+| **ID client** (`Client ID`) | Google Cloud, sur l'identifiant OAuth que vous créez | Chaîne se terminant par `.apps.googleusercontent.com` |
+| **Clé secrète client** (`Client Secret`) | Google Cloud, affichée à la création de l'identifiant OAuth | Chaîne commençant par `GOCSPX-` |
+| **URI de redirection** | Affichée par Bookivox sur la page Google Agenda | Adresse de **votre** interface, terminée par `/integrations/google/callback` |
+
+<Note>
+Vous avez besoin d'un **projet Google Cloud** (gratuit) et d'une **adresse
+Google** portant l'agenda à utiliser. Prévoyez quelques minutes pour la
+création des identifiants.
+</Note>
+
+## Connecter Google Agenda
+
+<Tabs>
+  <Tab title="1. Créer vos identifiants Google">
+    Depuis **Intégrations → Google Agenda**, suivez le guide intégré. Chaque
+    bouton ouvre directement la bonne page Google.
+
+    <Steps>
+      <Step title="Créer un projet Google Cloud">
+        Ouvrez la console, donnez un nom à votre projet (par exemple le nom de
+        votre société) puis cliquez sur **Créer**.
+      </Step>
+      <Step title="Activer l'API Google Agenda">
+        Sur la bibliothèque d'API, vérifiez que votre projet est sélectionné en
+        haut, puis cliquez sur **Activer**.
+      </Step>
+      <Step title="Configurer l'écran de consentement OAuth">
+        Choisissez le type **Externe**, renseignez le nom de l'application et
+        votre e-mail. Si Google demande des **utilisateurs test**, ajoutez
+        l'adresse Gmail dont vous connectez l'agenda.
+      </Step>
+      <Step title="Publier l'application « En production »">
+        Cliquez sur **Publier l'application**. Pour le périmètre Agenda, la
+        validation Google n'est pas nécessaire.
+      </Step>
+      <Step title="Créer un identifiant « ID client OAuth »">
+        Type d'application : **Application Web**. C'est ici que vous collerez
+        l'**URI de redirection** affichée par Bookivox.
+      </Step>
+      <Step title="Coller l'URI de redirection puis récupérer vos clés">
+        Dans **URI de redirection autorisés**, collez l'adresse affichée en haut
+        de la page Bookivox. Cliquez sur **Créer** : Google affiche alors l'ID
+        client et la clé secrète à coller dans le formulaire.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="2. Enregistrer et connecter">
+    <Steps>
+      <Step title="Coller les identifiants">
+        Dans **1. Vos identifiants Google**, collez l'**ID client**, la **clé
+        secrète** et vérifiez l'**URI de redirection**, puis cliquez sur
+        **Enregistrer les identifiants**. La clé secrète n'est plus jamais
+        réaffichée : laissez le champ vide pour la conserver.
+      </Step>
+      <Step title="Autoriser l'accès">
+        Cliquez sur **Connecter Google Agenda**. Vous êtes redirigé vers Google
+        pour accepter les droits, puis renvoyé automatiquement à votre
+        interface.
+      </Step>
+      <Step title="Nommer la connexion">
+        Donnez un **nom interne** à la connexion (par exemple *Commercial*,
+        *Support*) pour distinguer plusieurs agendas.
+      </Step>
+      <Step title="Vérifier">
+        La carte **Agendas connectés** liste vos connexions avec leur e-mail
+        Google et leur fuseau. Utilisez **Actualiser** pour revérifier l'état.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+<Warning>
+Si l'application n'est **pas publiée « En production »**, le jeton expire au
+bout de **7 jours** : la connexion cesse de fonctionner silencieusement. Publiez
+l'application dès que possible.
+</Warning>
+
+## Ce que l'agent peut faire
+
+Chaque opération cochée devient un **outil indépendant**, que vous attachez à
+l'agent de votre choix.
+
+| Action | Usage | Exemple de demande |
+| --- | --- | --- |
+| **Proposer des créneaux** (`find_slots`) | Suggère les créneaux libres de votre agenda | « Qu'est-ce que vous avez jeudi ? » |
+| **Créer un rendez-vous** (`create_event`) | Ajoute le rendez-vous confirmé dans votre agenda | « Réservez-moi mardi à 10 h. » |
+| **Annuler** (`cancel_event`) | Annule un rendez-vous existant | « Finalement, annulez mon rendez-vous. » |
+| **Replanifier** (`reschedule_event`) | Déplace un rendez-vous vers un nouveau créneau | « Décalez mon rendez-vous à vendredi. » |
+
+<Info>
+Vous pouvez connecter **plusieurs agendas** (par exemple un par service) : chaque
+connexion porte son propre jeu d'outils, et vous n'exposez à un agent que les
+agendas dont il a besoin.
+</Info>
+
+## Droits demandés par Google
+
+Google affiche ces droits lors de la connexion. Acceptez-les pour que l'agent
+puisse gérer votre agenda :
+
+- Voir vos événements et vos disponibilités ;
+- Créer et modifier vos rendez-vous ;
+- Annuler et replanifier vos rendez-vous.
+
+## Sécurité
+
+| Risque | Ce que fait l'intégration |
+| --- | --- |
+| **Clé exposée** | La clé secrète est stockée **chiffrée** et n'est jamais réaffichée après l'enregistrement. |
+| **Partage d'identité** | Chaque organisation utilise **son propre** projet Google Cloud : aucune clé n'est partagée entre comptes. |
+| **Redirection détournée** | Google renvoie la connexion vers **votre propre interface** (`/integrations/google/callback`), jamais vers un serveur intermédiaire. |
+| **Accès non autorisé** | Aucun accès à votre agenda n'existe tant que vous n'avez pas passé l'écran de consentement Google. |
+| **Jeton expiré** | Publier l'application « En production » évite l'expiration automatique du jeton au bout de 7 jours. |
+
+<Warning>
+En cas de doute, **révoquez l'accès** dans votre compte Google
+(« Applications tierces ») et supprimez l'identifiant OAuth dans Google Cloud,
+puis recréez la connexion.
+</Warning>
+
+## Limites et dépannage
+
+| Symptôme | Cause probable | Correction |
+| --- | --- | --- |
+| Le bouton de connexion reste grisé | Les identifiants ne sont pas encore enregistrés. | Enregistrez l'ID client, la clé secrète et l'URI de redirection. |
+| « Connexion impossible » à l'autorisation | URI de redirection absente ou différente dans Google Cloud. | Recopiez **exactement** l'URI affichée par Bookivox dans « URI de redirection autorisés ». |
+| La connexion cesse après une semaine | L'application n'est pas publiée « En production ». | Publiez l'application dans l'écran de consentement, puis reconnectez. |
+| Google refuse la connexion | L'adresse Google n'est pas ajoutée comme **utilisateur test** (application non publiée). | Ajoutez l'adresse dans les utilisateurs test, ou publiez l'application. |
+| L'agent ne propose aucun créneau | L'outil n'est pas créé, inactif, ou non attaché à l'agent. | Créez le jeu d'outils complet et attachez-le au nœud agent. |
+| « Configuration requise » affiché en permanence | Identifiants incomplets ou clé secrète erronée. | Ressaisissez la clé secrète fournie par Google. |
+
+<CardGroup cols={2}>
+  <Card title="Intégrations" icon="plug" href="/integrations/overview">
+    Toutes les intégrations et les catégories d'outils.
+  </Card>
+  <Card title="Cal.com" icon="calendar" href="/integrations/cal-com">
+    Une autre intégration de prise de rendez-vous.
+  </Card>
+</CardGroup>

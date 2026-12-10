@@ -1,11 +1,13 @@
 ---
 title: "Revendeur : Clients"
 description: "Créez et gérez les comptes de vos clients finaux : chaque client utilise Bookivox sous votre marque."
-llm_hint: "Reseller clients (/reseller/clients): create and manage end-customer accounts under your white-label. Each client is an isolated organization using the platform with your branding."
+llm_hint: "Reseller clients (/reseller/clients): create and manage end-customer accounts under your white-label. Each client is an isolated organization using the platform with your branding. From a client's detail page you can invite users, surface pending invitations first (resend or revoke them), and remove an active user; the last owner of a client cannot be removed."
 aliases:
   - "revendeur clients"
   - "clients"
   - "portefeuille clients"
+  - "utilisateurs client"
+  - "invitations"
 ---
 
 ## Gérer vos clients
@@ -32,6 +34,66 @@ Bookivox sous **votre marque**.
     [Équipe et rôles](/workspace/team)).
   </Step>
 </Steps>
+
+## Gérer les utilisateurs d'un client
+
+Ouvrez un client depuis **Revendeur → Clients** : sa fiche contient une carte
+**Accès utilisateurs** qui regroupe toutes les personnes rattachées au client,
+qu'elles aient déjà rejoint l'espace ou que leur invitation soit encore **en
+attente**.
+
+### Inviter un utilisateur
+
+<Steps>
+  <Step title="Ouvrir la fiche du client">
+    Dans **Revendeur → Clients**, cliquez sur le client concerné.
+  </Step>
+  <Step title="Inviter">
+    Dans **Accès utilisateurs**, cliquez sur **Inviter un utilisateur** et
+    renseignez l'adresse e-mail.
+  </Step>
+  <Step title="Choisir le rôle">
+    Sélectionnez le rôle du membre (**Propriétaire** ou **Opérateur**).
+  </Step>
+  <Step title="Envoyer l'invitation">
+    Le membre reçoit un e-mail pour rejoindre l'espace du client.
+  </Step>
+</Steps>
+
+<Info>
+Chaque compte peut rester **inactif jusqu'à la confirmation** de l'invitation :
+c'est le réglage recommandé, il évite qu'un accès soit ouvert avant que la
+personne n'ait confirmé son adresse.
+</Info>
+
+### Invitations en attente
+
+Tant qu'une invitation n'a pas été acceptée, la personne apparaît avec le statut
+**En attente**. Ces invitations sont mises en avant pour ne jamais passer
+inaperçues :
+
+- elles sont affichées **en tête** de la liste des utilisateurs ;
+- un **badge** indique leur nombre dans l'en-tête de la carte ;
+- un **bandeau** récapitule les invitations à traiter.
+
+Sur une invitation en attente, deux actions sont disponibles :
+
+| Action | Effet |
+| --- | --- |
+| **Renvoyer** | Réexpédie l'e-mail d'invitation à l'adresse concernée. |
+| **Révoquer** | Annule l'invitation ; la personne ne peut plus rejoindre l'espace. |
+
+### Retirer un utilisateur
+
+Pour un membre ayant **déjà rejoint** le client, la ligne propose l'action
+**Retirer**. Une confirmation est demandée avant le retrait, qui supprime
+**immédiatement l'accès** de la personne à l'espace du client (son compte
+Bookivox n'est pas supprimé).
+
+<Warning>
+Chaque client doit conserver **au moins un propriétaire**. Le retrait du dernier
+propriétaire est refusé : nommez d'abord un autre propriétaire.
+</Warning>
 
 ## Isolation
 
